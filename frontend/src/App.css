@@ -1,115 +1,183 @@
+:root {
+  --bg: #c2e1ff;           /* Очень светлый серо-голубой фон */
+  --text: #1e293b;         /* Темно-серый текст (не чисто черный) */
+  --text-light: #64748b;   /* Серый для второстепенного текста */
+  --accent: #3b82f6;       /* Приятный синий акцент */
+  --card-bg: #ffffff;
+  --radius: 12px;          /* Скругление углов */
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* --- 2. Каркас приложения --- */
+body {
+  margin: 0;
+  background-color: var(--bg);
+}
+
 .app {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 40px 20px;
   font-family: system-ui, -apple-system, sans-serif;
-  color: #1f2937;
-  background: #f9fafb;
-  min-height: 100vh;
+  color: var(--text);
+}
+
+/* --- 3. Шапка и Навигация --- */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .app-header h1 {
-  margin: 0 0 4px;
-  font-size: 1.8rem;
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
 }
 
-.app-header p {
-  margin: 0 0 32px;
-  color: #6b7280;
+nav {
+  display: flex;
+  gap: 20px;
 }
 
-h2 {
-  font-size: 1.25rem;
-  margin: 0 0 16px;
+nav a {
+  color: var(--text-light);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+  -bg: #006fdd;
 }
 
-.table-wrapper {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
+nav a:hover, nav a.active {
+  color: var(--accent);
 }
 
-.book-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
+/* --- 4. Сетка книг (BooksPage) --- */
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0px; 
 }
 
-.book-table thead {
-  background: #f3f4f6;
-}
-
-.book-table th {
-  text-align: left;
-  padding: 14px 16px;
-  font-weight: 600;
-  color: #374151;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.book-table td {
-  padding: 14px 16px;
-  border-top: 1px solid #f0f0f0;
-  vertical-align: middle;
-}
-
-.book-table tbody tr:hover {
-  background: #fafafa;
-}
-
-.cell-num {
-  color: #9ca3af;
-  width: 40px;
-}
-
-.cell-title {
-  font-weight: 600;
-}
-
-.cell-author {
-  color: #6b7280;
-}
-
-.progress {
+/* --- 5. Карточка книги (BookCard) --- */
+.book-card {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 160px;
+  gap: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  color: inherit;
 }
 
-.progress-bar {
-  height: 8px;
-  background: #e5e7eb;
-  border-radius: 999px;
-  overflow: hidden;
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #6366f1, #8b5cf6);
-  border-radius: 999px;
-  transition: width 0.4s ease;
+.book-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
 }
 
-.progress-fill.done {
-  background: linear-gradient(90deg, #10b981, #34d399);
-}
-
-.progress-label {
-  font-size: 0.8rem;
-  color: #6b7280;
-}
-
-.cell-due {
-  color: #b45309;
+.book-card p {
+  margin: 0;
+  color: var(--text-light);
   font-size: 0.9rem;
-  white-space: nowrap;
 }
 
-.cell-due.done-text {
-  color: #059669;
+/* --- 6. Форма добавления (NewBookPage) --- */
+.form-container {
+  background: var(--card-bg);
+  padding: 32px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.form-container h2 {
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.form-group input, 
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.2s, outline 0.2s;
+}
+
+.form-group input:focus, 
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 1rem;
   font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #2563eb; /* Чуть темнее синий */
+}
+
+/* --- 7. Страница деталей (BookDetailsPage) --- */
+.details-container {
+  background: var(--card-bg);
+  padding: 40px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.details-container h1 {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .details-container, .form-container {
+    padding: 20px;
+  }
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 16px; }
+nav a.active { font-weight: bold; }
+.task-list { display: grid; gap: 16px; margin-top: 24px; }
+.task-card { border: 1px solid #ccc; padding: 16px; }
+.task-card h2 { margin-top: 0; }
+.task-card { overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+ .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
