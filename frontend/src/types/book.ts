@@ -8,4 +8,7 @@ export type Book = {
   totalPages: number
   dueDate: string
   genre: string
+  status: BookStatus
 }
+
+export type BookDraft = Omit<Book, 'id'>

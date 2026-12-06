@@ -115,20 +115,23 @@ nav a:hover, nav a.active {
 }
 
 .form-group input, 
-.form-group textarea {
-  padding: 12px;
-  border: 1px solid #cbd5e1;
+.form-group textarea,
+.form-group select { /* <--- Добавили select */
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 1rem;
   font-family: inherit;
-  transition: border-color 0.2s, outline 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #fff; /* Важно для select */
 }
 
 .form-group input:focus, 
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus { /* <--- Добавили select */
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
 button {
@@ -180,4 +183,66 @@ nav a.active { font-weight: bold; }
 .task-card { overflow-wrap: anywhere; }
 @media (min-width: 760px) {
  .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Контейнер для кнопок в форме */
+.form-actions {
+  display: flex;
+  flex-direction: column; /* Располагаем кнопки друг под другом */
+  gap: 12px; /* Отступ между кнопками */
+  margin-top: 24px; /* Отступ от последнего поля ввода до кнопок */
+}
+
+/* Стили для кнопки "Отмена" (чтобы она не была синей, как "Сохранить") */
+.btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+.btn-danger {
+  background: #ff0000; /* Яркий красный цвет */
+  color: white !important;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.1s;
+}
+
+Эффект при наведении 
+.btn-danger:hover {
+  background: #dc2626; 
+}
+
+/* Эффект при нажатии */
+.btn-danger:active {
+  transform: scale(0.98); /* Легкое нажатие */
+}
+
+/* Чтобы кнопка не растягивалась на всю ширину, как в формах */
+.btn-danger {
+  width: auto; 
+}
+#status-filter{
+ padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: #fff;
 }
