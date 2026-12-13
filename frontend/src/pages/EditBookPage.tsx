@@ -11,10 +11,8 @@ export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  // 2. Находим нужную книгу в общем списке
   const book = books.find((item) => item.id === id)
 
-  // 3. Если книги с таким id нет — показываем ошибку
   if (!book) {
     return (
       <section>
@@ -24,13 +22,12 @@ export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
     )
   }
 
-  // 4. Формируем начальные значения для формы из найденной книги
   const initialValues: BookDraft = {
     title: book.title,
     author: book.author,
     genre: book.genre,
     dueDate: book.dueDate,
-    status: book.status, // не забудьте, что мы добавили это поле в типы
+    status: book.status, 
     progress: book.progress,
     totalPages: book.totalPages,
   }
@@ -40,13 +37,13 @@ export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
       <h1>Редактирование книги</h1>
       
       <BookForm 
-        key={book.id} // <--- ВАЖНО! Об этом ниже
+        key={book.id} 
         initialValues={initialValues} 
         onSave={(draft) => {
           onUpdate(book.id, draft)
-          navigate(`/books/${book.id}`) // Возвращаемся на страницу книги
+          navigate(`/books/${book.id}`)
         }} 
-        onCancel={() => navigate(`/books/${book.id}`)} // Отмена возвращает назад
+        onCancel={() => navigate(`/books/${book.id}`)}
       />
     </section>
   )

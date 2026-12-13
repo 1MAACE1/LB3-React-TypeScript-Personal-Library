@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useGenres } from '../hooks/useGenres'
 import type { SubmitEvent } from 'react'
 import type { BookDraft } from '../types/book'
 
@@ -9,14 +10,22 @@ type BookFormProps = {
 }
 
 export function BookForm(props: BookFormProps) {
-  // Черновик формы
   const [draft, setDraft] = useState<BookDraft>(() => ({ ...props.initialValues }))
   
-  // Состояние для ошибки
   const [error, setError] = useState('')
+
+  const { load, retry } = useGenres()
+  const tags = load.status === 'success' ? load.data : []
+  const selectedTagExists = tags.some((tag) => tag.id === draft.genre)
+  const canSave = load.status === 'success' && selectedTagExists
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (!canSave) {
+      setError('Дождитесь загрузки справочника и выберите доступный жанр.')
+      return
+    }
     
     // 1. Базовая проверка названия
     const title = draft.title.trim()
@@ -71,13 +80,51 @@ export function BookForm(props: BookFormProps) {
         />
       </div>
 
-      <div className="form-group">
+
+            <div className="form-group">
         <label htmlFor="book-genre">Жанр</label>
-        <input
+        <select
           id="book-genre"
           value={draft.genre}
+          required
+          disabled={load.status !== 'success' || tags.length === 0}
           onChange={(e) => setDraft({ ...draft, genre: e.target.value })}
-        />
+        >
+          <option value="">Выберите жанр</option>
+          
+          {/* Если в черновике сохранен жанр, которого нет в новом справочнике, показываем его отдельно */}
+          {draft.genre !== '' && !selectedTagExists && (
+            <option value={draft.genre} disabled>
+              Текущий код: {draft.genre} – выберите доступный жанр
+            </option>
+          )}
+
+          {/* Выводим загруженные жанры */}
+          {tags.map((tag) => (
+            <option key={tag.id} value={tag.id}>
+              {tag.name}
+            </option>
+          ))}
+        </select>
+
+        {/* Состояния загрузки (Шаг 8) */}
+        {load.status === 'loading' && (
+          <p role="status" style={{ color: '#6b7280', fontSize: '0.9rem' }}>Загружаем жанры...</p>
+        )}
+        
+        {load.status === 'error' && (
+          <div style={{ marginTop: '8px' }}>
+            <p role="alert" style={{ color: 'red', margin: '0 0 8px' }}>{load.message}</p>
+            <button type="button" onClick={retry} className="btn-secondary">Повторить</button>
+          </div>
+        )}
+
+        {load.status === 'success' && tags.length === 0 && (
+          <div style={{ marginTop: '8px' }}>
+            <p role="status" style={{ color: '#b45309', margin: '0 0 8px' }}>Справочник пуст. Сохранение недоступно.</p>
+            <button type="button" onClick={retry} className="btn-secondary">Повторить</button>
+          </div>
+        )}
       </div>
 
       <div className="form-group">
@@ -142,7 +189,7 @@ export function BookForm(props: BookFormProps) {
       {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
 
       <div className="form-actions">
-        <button type="submit" className="btn-primary">Сохранить</button>
+        <button type="submit" disabled={!canSave} className="btn-primary">Сохранить</button>
         <button type="button" onClick={props.onCancel} className="btn-secondary">Отмена</button>
       </div>
     </form>

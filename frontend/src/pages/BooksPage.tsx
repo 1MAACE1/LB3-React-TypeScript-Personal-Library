@@ -28,7 +28,6 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
  <Link to="/books/new">Добавить книгу</Link>
  </div>
 
-      {/* 3. Панель фильтрации */}
       <div style={{ margin: '20px 0', display: 'flex', gap: '10px', alignItems: 'center' }}>
         <label htmlFor="status-filter">Фильтр по статусу:</label>
         <select
@@ -36,7 +35,6 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
           value={statusFilter}
           onChange={(e) => {
             const value = e.target.value
-            // Проверка для TypeScript, чтобы он не ругался
             if (value === 'all' || value === 'in_progress' || value === 'done') {
               setStatusFilter(value)
             }
@@ -47,7 +45,6 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
           <option value="done">Прочитано</option>
         </select>
 
-        {/* Кнопка сброса фильтра (появляется, если выбран не 'all') */}
         {statusFilter !== 'all' && (
           <button type="button" onClick={() => setStatusFilter('all')}>
             Сбросить фильтр
@@ -55,7 +52,6 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
         )}
       </div>
 
-      {/* 4. Вывод списка или пустых состояний */}
       {isLibraryEmpty ? (
         <p>В библиотеке пока нет книг. Добавьте первую!</p>
       ) : isFilterEmpty ? (
@@ -67,7 +63,6 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
         </div>
       ) : (
         <div className="book-list">
-          {/* ВАЖНО: мапим visibleBooks, а не books! */}
           {visibleBooks.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}

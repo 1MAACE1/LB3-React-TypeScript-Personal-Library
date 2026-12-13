@@ -44,7 +44,7 @@ export function BookDetailsPage({ books, onDelete }: BookDetailsPageProps) {
               navigate('/books', { replace: true }) // Заменили onNavigate на navigate
             }
           }}
-          style={{ color: 'red' }} // Чтобы кнопка визуально выделялась
+          style={{ color: 'red' }} 
         >
           Удалить
         </button>

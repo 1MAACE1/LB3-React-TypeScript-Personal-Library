@@ -1,0 +1,7 @@
+[
+ { "id": "work", "name": "Прикладные" },
+ { "id": "motivational", "name": "Мотивационные" },
+ { "id": "fantasy", "name": "Фантастика" },
+ { "id": "adventuries", "name": "Приключения" },
+ { "id": "historical", "name": "Исторические" }
+]
