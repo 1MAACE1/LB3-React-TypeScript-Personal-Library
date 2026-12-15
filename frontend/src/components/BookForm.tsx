@@ -191,6 +191,7 @@ export function BookForm(props: BookFormProps) {
       <div className="form-actions">
         <button type="submit" disabled={!canSave} className="btn-primary">Сохранить</button>
         <button type="button" onClick={props.onCancel} className="btn-secondary">Отмена</button>
+        <button type="button" onClick={retry} disabled={load.status === 'loading'}>Обновить справочник</button>
       </div>
     </form>
   )
