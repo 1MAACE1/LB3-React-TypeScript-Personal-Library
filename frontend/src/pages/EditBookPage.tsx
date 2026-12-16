@@ -4,7 +4,7 @@ import { BookForm } from '../components/BookForm'
 
 type EditBookPageProps = {
   books: Book[]
-  onUpdate: (id: string, draft: BookDraft) => void
+  onUpdate: (id: string, draft: BookDraft) => Promise<void>  // было: void
 }
 
 export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
@@ -39,8 +39,8 @@ export function EditBookPage({ books, onUpdate }: EditBookPageProps) {
       <BookForm 
         key={book.id} 
         initialValues={initialValues} 
-        onSave={(draft) => {
-          onUpdate(book.id, draft)
+        onSave={async (draft) => {
+          await onUpdate(book.id, draft)
           navigate(`/books/${book.id}`)
         }} 
         onCancel={() => navigate(`/books/${book.id}`)}

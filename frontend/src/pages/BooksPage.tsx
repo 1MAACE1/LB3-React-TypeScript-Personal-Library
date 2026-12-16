@@ -5,9 +5,10 @@ import { BookCard } from '../components/BookCard'
 
 type BooksPageProps = {
   books: Book[]
+  loading?: boolean
 }
 
-export function BooksPage({ books }: BooksPageProps) {
+export function BooksPage({ books, loading }: BooksPageProps) {
 
 const [statusFilter, setStatusFilter] = useState<BookStatus | 'all'>('all')
 
@@ -52,7 +53,9 @@ const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
         )}
       </div>
 
-      {isLibraryEmpty ? (
+      {loading ? (
+          <p role="status">Загружаем книги...</p>
+        ) : isLibraryEmpty ? (
         <p>В библиотеке пока нет книг. Добавьте первую!</p>
       ) : isFilterEmpty ? (
         <div>

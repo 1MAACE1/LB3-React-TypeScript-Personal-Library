@@ -15,20 +15,16 @@ const emptyBook: BookDraft = {
 
 // 2. Тип пропсов (вы должны были добавить его на Шаге 4)
 type NewBookPageProps = {
-  onCreate: (draft: BookDraft) => string
+  onCreate: (draft: BookDraft) => Promise<string>  // было: string
 }
-
 // 3. Сам компонент страницы
 export function NewBookPage({ onCreate }: NewBookPageProps) {
   const navigate = useNavigate()
 
-  function handleSave(draft: BookDraft) {
-    // Создаем книгу (App.tsx сгенерирует id и вернет его)
-    const id = onCreate(draft)
-    
-    // Переходим на страницу только что созданной книги
-    navigate(`/books/${id}`)
-  }
+  async function handleSave(draft: BookDraft) {
+  const id = await onCreate(draft)
+  navigate(`/books/${id}`)
+}
 
   return (
     <section>

@@ -1,15 +1,32 @@
 import { NavLink, Outlet } from 'react-router'
-export function AppLayout() {
- return (
- <div className="app">
- <header>
- <p className="app-title">Book Library</p>
- <nav aria-label="Основная навигация">
- <NavLink to="/books" end>Книги</NavLink>
- <NavLink to="/books/new">Создать</NavLink>
- </nav>
- </header>
- <main><Outlet /></main>
- </div>
- )
+import { supabase } from '../lib/supabase'
+import type { AuthState } from '../hooks/useAuth'
+
+type AppLayoutProps = { auth: AuthState }
+
+export function AppLayout({ auth }: AppLayoutProps) {
+  async function handleSignOut() {
+    await supabase.auth.signOut({ scope: 'local' })
+  }
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <h1>Моя библиотека</h1>
+        <nav>
+          <NavLink to="/books" end>Книги</NavLink>
+          <NavLink to="/books/new">Создать</NavLink>
+        </nav>
+        <div>
+          {auth.status === 'authenticated' && (
+            <>
+              <span>{auth.session.user.email}</span>
+              <button onClick={handleSignOut}>Выйти</button>
+            </>
+          )}
+        </div>
+      </header>
+      <main><Outlet /></main>
+    </div>
+  )
 }

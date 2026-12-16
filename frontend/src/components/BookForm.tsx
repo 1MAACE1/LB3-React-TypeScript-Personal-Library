@@ -5,7 +5,7 @@ import type { BookDraft } from '../types/book'
 
 type BookFormProps = {
   initialValues: BookDraft
-  onSave: (draft: BookDraft) => void
+  onSave: (draft: BookDraft) => Promise<void> | void
   onCancel: () => void
 }
 
@@ -14,12 +14,15 @@ export function BookForm(props: BookFormProps) {
   
   const [error, setError] = useState('')
 
+  const [pending, setPending] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
   const { load, retry } = useGenres()
   const tags = load.status === 'success' ? load.data : []
   const selectedTagExists = tags.some((tag) => tag.id === draft.genre)
-  const canSave = load.status === 'success' && selectedTagExists
+  const canSave = load.status === 'success' && selectedTagExists && !pending
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!canSave) {
@@ -53,9 +56,16 @@ export function BookForm(props: BookFormProps) {
       return
     }
 
-    // Если всё ок — сохраняем
     setError('')
-    props.onSave({ ...draft, title })
+    setSubmitError('')
+    try {
+      setPending(true)
+      await props.onSave({ ...draft, title })
+    } catch (e: unknown) {
+      setSubmitError(e instanceof Error ? e.message : 'Не удалось сохранить запись.')
+    } finally {
+      setPending(false)
+}
   }
 
   return (
@@ -187,11 +197,11 @@ export function BookForm(props: BookFormProps) {
       </div>
 
       {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
+      {submitError && <p role="alert" style={{ color: 'red' }}>{submitError}</p>}
 
       <div className="form-actions">
-        <button type="submit" disabled={!canSave} className="btn-primary">Сохранить</button>
-        <button type="button" onClick={props.onCancel} className="btn-secondary">Отмена</button>
-        <button type="button" onClick={retry} disabled={load.status === 'loading'}>Обновить справочник</button>
+        <button type="submit" disabled={!canSave} className="btn-primary">{pending ? 'Сохранение...' : 'Сохранить'}</button>
+        <button type="button" onClick={props.onCancel} className="btn-secondary" disabled={pending}>Отмена</button>
       </div>
     </form>
   )
