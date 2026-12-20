@@ -22,14 +22,18 @@ create table public.books (
   constraint books_pages_check check (progress <= total_pages)
 );
 
+-- Включаем RLS (защиту на уровне строк) для обеих таблиц
 alter table public.genres enable row level security;
 alter table public.books enable row level security;
 
+-- Отзываем все права у анонимных и авторизованных пользователей по умолчанию
 revoke all on table public.genres from anon, authenticated;
 revoke all on table public.books from anon, authenticated;
 
+-- Разрешаем ТОЛЬКО чтение справочника (genres)
 grant select on table public.genres to anon, authenticated;
 
+-- Создаем политику, разрешающую чтение справочника всем
 create policy "genres are publicly readable" 
 on public.genres 
 for select 

@@ -1,37 +1,22 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router'
-import { getBookById } from '../services/books'
+import { Link, useParams, useNavigate } from 'react-router' // Добавили useNavigate
 import type { Book } from '../types/book'
+import { useState } from 'react'
+
+
 
 type BookDetailsPageProps = {
-  onDelete: (id: string) => Promise<void>
+  books: Book[]
+  onDelete: (id: string) => Promise<void>  // было: void
 }
 
-export function BookDetailsPage({ onDelete }: BookDetailsPageProps) {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const [book, setBook] = useState<Book | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+export function BookDetailsPage({ books, onDelete }: BookDetailsPageProps) {
   const [pending, setPending] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const { id } = useParams()
+  const navigate = useNavigate() // Инициализируем хук ДО условий (правило хуков)
 
-  useEffect(() => {
-    if (!id) return
-    let active = true
-    setLoading(true)
-    setError('')
-    getBookById(id)
-      .then((data) => { if (active) setBook(data) })
-      .catch((e: unknown) => {
-        if (active) setError(e instanceof Error ? e.message : 'Ошибка загрузки')
-      })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [id])
+  const book = books.find((item) => item.id === id)
 
-  if (loading) return <p role="status">Загружаем книгу...</p>
-  if (error) return <p role="alert" style={{ color: 'red' }}>{error}</p>
   if (!book) {
     return (
       <section>
@@ -45,19 +30,20 @@ export function BookDetailsPage({ onDelete }: BookDetailsPageProps) {
     <section>
       <h1>{book.title}</h1>
       <p>Автор: {book.author}</p>
-      <p>Жанр: {book.genreName ?? book.genre}</p>
+      <p>Жанр: {book.genre}</p>
       <p>Срок: {book.dueDate}</p>
       <p>Прочитано: {book.progress} из {book.totalPages}</p>
 
-      {deleteError && <p role="alert" style={{ color: 'red' }}>{deleteError}</p>}
+       {deleteError && <p role="alert" style={{ color: 'red' }}>{deleteError}</p>}
 
-      <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
+      <div style={{ marginTop: '20px', display: 'flex', gap: '10px', alignItems: 'center' }}>
         <Link to="/books">К списку книг</Link>
         <Link to={`/books/${book.id}/edit`}>Редактировать</Link>
-        <button
-          type="button"
+        
+        {/* Кнопка удаления */}
+         <button 
+          type="button" 
           className="btn-danger"
-          disabled={pending}
           onClick={async () => {
             if (!window.confirm(`Удалить книгу «${book.title}»?`)) return
             setPending(true)
@@ -71,8 +57,9 @@ export function BookDetailsPage({ onDelete }: BookDetailsPageProps) {
               setPending(false)
             }
           }}
+          disabled={pending}
         >
-          {pending ? 'Удаление...' : 'Удалить'}
+          Удалить
         </button>
       </div>
     </section>

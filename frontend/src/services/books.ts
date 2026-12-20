@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase'
 import type { Book, BookDraft } from '../types/book'
-import type { BookFilters } from '../types/filters'
 
 type BookRow = {
   id: string
@@ -13,14 +12,9 @@ type BookRow = {
   due_date: string
   status: Book['status']
   created_at: string
-  genres: { id: string; name: string }[] | null
 }
 
-const bookColumns = `
-  id, owner_id, genre_id, title, author,
-  progress, total_pages, due_date, status, created_at,
-  genres(id, name)
-`
+const bookColumns = 'id, owner_id, genre_id, title, author, progress, total_pages, due_date, status, created_at'
 
 function fromRow(row: BookRow): Book {
   return {
@@ -31,7 +25,6 @@ function fromRow(row: BookRow): Book {
     totalPages: row.total_pages,
     dueDate: row.due_date,
     genre: row.genre_id,
-    genreName: row.genres?.[0]?.name ?? row.genre_id,
     status: row.status,
   }
 }
@@ -48,25 +41,12 @@ function toWrite(draft: BookDraft) {
   }
 }
 
-export async function getBooks(filters: BookFilters): Promise<Book[]> {
-  let request = supabase
+export async function getBooks(): Promise<Book[]> {
+  const { data, error } = await supabase
     .from('books')
     .select(bookColumns)
     .order('created_at', { ascending: false })
-
-  const query = filters.query.trim()
-  if (query) {
-    request = request.or(`title.ilike.%${query}%,author.ilike.%${query}%`)
-  }
-  if (filters.status !== 'all') {
-    request = request.eq('status', filters.status)
-  }
-  if (filters.genreId !== 'all') {
-    request = request.eq('genre_id', filters.genreId)
-  }
-
-  const { data, error } = await request
-  if (error) throw new Error(`Не удалось загрузить книги: ${error.message}`)
+  if (error) throw new Error(error.message)
   return (data as BookRow[]).map(fromRow)
 }
 
@@ -91,14 +71,4 @@ export async function updateBook(id: string, draft: BookDraft): Promise<void> {
 export async function deleteBook(id: string): Promise<void> {
   const { error } = await supabase.from('books').delete().eq('id', id)
   if (error) throw new Error(error.message)
-}
-
-export async function getBookById(id: string): Promise<Book | null> {
-  const { data, error } = await supabase
-    .from('books')
-    .select(bookColumns)
-    .eq('id', id)
-    .maybeSingle()
-  if (error) throw new Error(`Не удалось загрузить книгу: ${error.message}`)
-  return data ? fromRow(data as BookRow) : null
 }
