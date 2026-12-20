@@ -14,6 +14,7 @@ export function AppLayout({ auth }: AppLayoutProps) {
       <header className="app-header">
         <h1>Моя библиотека</h1>
         <nav>
+          <NavLink to="/summary">Сводка</NavLink>
           <NavLink to="/books" end>Книги</NavLink>
           <NavLink to="/books/new">Создать</NavLink>
         </nav>
