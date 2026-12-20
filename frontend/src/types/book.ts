@@ -8,6 +8,7 @@ export type Book = {
   totalPages: number
   dueDate: string
   genre: string
+  genreName?: string
   status: BookStatus
 }
 

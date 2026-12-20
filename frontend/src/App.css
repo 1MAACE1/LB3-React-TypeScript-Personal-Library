@@ -92,6 +92,19 @@ nav a:hover, nav a.active {
   font-size: 0.9rem;
 }
 
+/* Отступ снизу от панели фильтров до списка карточек */
+.filters-form {
+  margin-bottom: 32px;
+}
+
+/* Сетка карточек: верхний отступ и расстояние между карточками */
+.book-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;          /* Расстояние между карточками */
+  margin-top: 24px;   /* Отступ сверху от фильтров */
+}
+
 /* --- 6. Форма добавления (NewBookPage) --- */
 .form-container {
   background: var(--card-bg);

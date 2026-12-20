@@ -13,18 +13,18 @@ function isGenre(value: unknown): value is Genre {
 
 export function parseGenres(value: unknown): Genre[] {
  if (!Array.isArray(value) || !value.every(isGenre)) {
- throw new Error('Неверная структура справочника тегов.')
+ throw new Error('Неверная структура справочника книг.')
  }
- const tags: Genre[] = value
- const ids = new Set(tags.map((tag) => tag.id))
- if (ids.size !== tags.length) {
+const books: Genre[] = value
+ const ids = new Set(books.map((book) => book.id))
+ if (ids.size !== books.length) {
  throw new Error('В справочнике повторяются идентификаторы.')
  }
- return tags
+ return books
 }
 export async function getGenres(signal: AbortSignal): Promise<Genre[]> {
   const { data, error } = await supabase
-    .from('genres') // <--- Имя таблицы в Supabase
+    .from('genres') 
     .select('id, name')
     .order('name')
     .abortSignal(signal)
