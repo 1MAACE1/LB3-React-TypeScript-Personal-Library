@@ -1,72 +1,80 @@
-import {useState} from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import type { Book, BookStatus } from '../types/book'
 import { BookCard } from '../components/BookCard'
+import { BookFiltersForm } from '../components/BookFiltersForm'
+import { getBooks } from '../services/books'
+import { useGenres } from '../hooks/useGenres'
+import type { Book } from '../types/book'
+import type { BookFilters } from '../types/filters'
+import { emptyBookFilters } from '../types/filters'
 
-type BooksPageProps = {
-  books: Book[]
-  loading?: boolean
-}
+export function BooksPage() {
+  const [filters, setFilters] = useState<BookFilters>(emptyBookFilters)
+  const [books, setBooks] = useState<Book[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-export function BooksPage({ books, loading }: BooksPageProps) {
+  const { load } = useGenres()
+  const genres = load.status === 'success' ? load.data : []
 
-const [statusFilter, setStatusFilter] = useState<BookStatus | 'all'>('all')
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError('')
+    getBooks(filters)
+      .then((data) => { if (active) setBooks(data) })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof Error ? e.message : 'Ошибка загрузки')
+      })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [filters])
 
+  const hasFilters =
+    filters.query !== '' ||
+    filters.status !== 'all' ||
+    filters.genreId !== 'all'
 
-const visibleBooks = books.filter((book) => {
-if (statusFilter === 'all') return true
-    return book.status === statusFilter
-})
-
-const isLibraryEmpty = books.length === 0
-
-const isFilterEmpty = !isLibraryEmpty && visibleBooks.length === 0
-
- return (
- <section>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
- <h1>Мои книги</h1>
- <Link to="/books/new">Добавить книгу</Link>
- </div>
-
-      <div style={{ margin: '20px 0', display: 'flex', gap: '10px', alignItems: 'center' }}>
-        <label htmlFor="status-filter">Фильтр по статусу:</label>
-        <select
-          id="status-filter"
-          value={statusFilter}
-          onChange={(e) => {
-            const value = e.target.value
-            if (value === 'all' || value === 'in_progress' || value === 'done') {
-              setStatusFilter(value)
-            }
-          }}
-        >
-          <option value="all">Все книги</option>
-          <option value="in_progress">В процессе</option>
-          <option value="done">Прочитано</option>
-        </select>
-
-        {statusFilter !== 'all' && (
-          <button type="button" onClick={() => setStatusFilter('all')}>
-            Сбросить фильтр
-          </button>
-        )}
+  return (
+    <section>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <h1>Мои книги</h1>
+        <Link to="/books/new">Добавить книгу</Link>
       </div>
 
-      {loading ? (
-          <p role="status">Загружаем книги...</p>
-        ) : isLibraryEmpty ? (
-        <p>В библиотеке пока нет книг. Добавьте первую!</p>
-      ) : isFilterEmpty ? (
+      <BookFiltersForm
+        value={filters}
+        genres={genres}
+        pending={loading}
+        onApply={setFilters}
+      />
+
+      {loading && <p role="status">Загружаем книги...</p>}
+      {error && (
         <div>
-          <p>По выбранному фильтру ничего не найдено.</p>
-          <button type="button" onClick={() => setStatusFilter('all')}>
-            Сбросить фильтр
+          <p role="alert" style={{ color: 'red' }}>{error}</p>
+          <button type="button" onClick={() => setFilters({ ...filters })}>
+            Повторить
           </button>
         </div>
-      ) : (
+      )}
+
+      {!loading && !error && books.length === 0 && (
+        hasFilters ? (
+          <div>
+            <p>По выбранным фильтрам ничего не найдено.</p>
+            <button type="button" onClick={() => setFilters(emptyBookFilters)}>
+              Сбросить фильтры
+            </button>
+          </div>
+        ) : (
+          <p>В библиотеке пока нет книг. Добавьте первую!</p>
+        )
+      )}
+
+      {!loading && !error && books.length > 0 && (
         <div className="book-list">
-          {visibleBooks.map((book) => (
+          {books.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>
