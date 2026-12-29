@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireUser, createUserClient } from './auth.js'
 import { parseCreateBook, insertBook } from './books.js'
 import express from 'express'
@@ -21,15 +22,54 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json({ status: 'ok' })
 })
 
-app.post('/api/summary/:kind', (request, response) => {
-  if (request.params.kind !== 'books') {
-    throw new HttpError(404, 'NOT_FOUND', 'Вид сводки не найден')
-  }
+type DateRange = { from: string; to: string; today: string }
 
-  const items = parseSummaryBody(request.body)
-  const today = new Date().toISOString().slice(0, 10)
-  const data = calculateBookSummary(items, today)
-  response.status(200).json({ data })
+function parseDateRange(query: Record<string, unknown>): DateRange {
+  const from = typeof query.from === 'string' ? query.from : ''
+  const to = typeof query.to === 'string' ? query.to : ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'from и to должны быть в формате YYYY-MM-DD')
+  }
+  if (from > to) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'from не может быть больше to')
+  }
+  return { from, to, today: new Date().toISOString().slice(0, 10) }
+}
+
+async function loadAllBooksForSummary(supabase: SupabaseClient, range: DateRange) {
+  const pageSize = 500
+  const result: { status: 'in_progress' | 'done'; dueDate: string | null }[] = []
+
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from('books')
+      .select('status, due_date')
+      .gte('due_date', range.from)
+      .lte('due_date', range.to)
+      .range(from, from + pageSize - 1)
+
+    if (error) throw error
+    result.push(
+      ...(data as { status: 'in_progress' | 'done'; due_date: string }[]).map((r) => ({
+        status: r.status,
+        dueDate: r.due_date,
+      })),
+    )
+    if (data.length < pageSize) return result
+  }
+}
+
+app.get('/api/summary', requireUser, async (req, res, next) => {
+  try {
+    const range = parseDateRange(req.query as Record<string, unknown>)
+    const { token } = res.locals.auth as { token: string; userId: string }
+    const supabase = createUserClient(token)
+    const items = await loadAllBooksForSummary(supabase, range)
+    const data = calculateBookSummary(items, range.today)
+    res.status(200).json({ data })
+  } catch (error) {
+    next(error)
+  }
 })
 
 app.post('/api/books', requireUser, async (req, res, next) => {

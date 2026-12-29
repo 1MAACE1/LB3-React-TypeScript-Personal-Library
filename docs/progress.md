@@ -99,3 +99,49 @@
 - Обновлены README.md и docs/progress.md (два процесса, порты, переменные, сценарий проверки).
 - Проверено: npm run typecheck, npm test, npm run build в backend и npm run build во frontend.
 - Сделан коммит Lab 8: add summary API.
+
+ЛБ#9
+1. **Backend-окружение**
+   - В `backend` установлены `@supabase/supabase-js` и `dotenv`.
+   - Созданы `backend/.env.example` (только имена переменных) и `backend/.env` (реальные значения, не коммитится).
+   - Переменные: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `FRONTEND_ORIGIN`, `PORT`.
+   - `import 'dotenv/config'` подключается первой строкой `backend/src/index.ts`.
+   - В `cors` добавлен `Authorization` в `allowedHeaders`.
+
+2. **Auth middleware (`backend/src/auth.ts`)**
+   - `authClient` — серверный клиент Supabase только для `getUser(token)` (`persistSession: false`).
+   - `requireUser` — проверяет `Authorization: Bearer <token>`, вызывает `authClient.auth.getUser(token)`, кладёт `{ token, userId }` в `res.locals.auth`.
+   - При отсутствии/невалидности токена — `401 UNAUTHORIZED` (`Требуется вход` / `Сессия недействительна`).
+   - `createUserClient(token)` — фабрика клиента на каждый запрос с `accessToken: async () => token`, без сохранения сессии.
+
+3. **Создание книги через Node (`POST /api/books`)**
+   - `backend/src/books.ts`: `parseCreateBook` (runtime-валидация: `genreId`, `title` 3–100, `author`, `progress`/`totalPages`, `dueDate` `YYYY-MM-DD`, `status`), `insertBook` с `owner_id: userId`.
+   - Маршрут `app.post('/api/books', requireUser, ...)` возвращает `201 { data: row }`.
+   - `owner_id` не принимается из тела — берётся из `res.locals.auth.userId` (результат `getUser`).
+
+4. **Frontend: `apiFetch` и создание через API**
+   - `frontend/src/services/api.ts`: `ApiError` и `apiFetch<T>(path, accessToken, init)` — добавляет `Content-Type: application/json` и `Authorization: Bearer <accessToken>`.
+   - `frontend/src/services/books.ts`: `createBookViaApi(draft, accessToken)` вызывает `POST /api/books` и преобразует ответ через `fromRow`.
+   - `App.tsx`: `handleCreate` вызывает `createBookViaApi(draft, auth.session.access_token)` и возвращает `created.id`.
+
+5. **Личная сводка через Node (`GET /api/summary`)**
+   - Временный `POST /api/summary/:kind` из ЛР 8 удалён.
+   - Добавлен `GET /api/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` с `requireUser`:
+     - `parseDateRange` проверяет формат дат и `from <= to`, иначе `400 VALIDATION_ERROR`;
+     - `loadAllBooksForSummary` читает `books` через `createUserClient(token)` с пагинацией `.range(...)` по 500, RLS ограничивает строки владельцем;
+     - `calculateBookSummary(items, today)` возвращает `{ total, reading, completed, overdue }`.
+   - Frontend: `services/summary.ts` — `getBookSummary(accessToken, from, to)` через `apiFetch`; `SummaryPage` получает `accessToken`, вызывает API, показывает `pending`/`result`/`error` (при `401` — «Сессия истекла»).
+   - В `SummaryPage` диапазон передаётся широкий (`from='2000-01-01'`, `to='2099-12-31'`), чтобы учитывались все книги пользователя; `overdue` считается относительно сегодняшней даты на сервере.
+
+6. **Ошибки и форматы**
+   - `400` — неверные поля/даты/JSON.
+   - `401` — нет/невалидный токен.
+   - `404` — неизвестный маршрут.
+   - `500` — непредвиденная ошибка (без stack trace).
+   - Единый формат: `{ error: { code, message } }`, успех — `{ data: ... }`.
+
+7. **Проверки**
+   - `POST /api/books` из формы: `201 Created`, в заголовках `Authorization: Bearer ...`.
+   - `GET /api/summary?...`: `200 OK` с `{ data: { total, reading, completed, overdue } }`.
+   - Без токена — `401`.
+   - Два аккаунта: каждый видит только свои книги и свою сводку; `owner_id` подменить нельзя.

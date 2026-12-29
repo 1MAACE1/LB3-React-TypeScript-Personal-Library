@@ -33,7 +33,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout auth={auth} />}>
-      <Route path="summary" element={<SummaryPage />} />
+      <Route path="summary"element={<SummaryPage accessToken={auth.status === 'authenticated' ? auth.session.access_token : ''} />}/>
         <Route index element={<Navigate to="/books" replace />} />
         <Route path="auth" element={<AuthPage />} />
         <Route element={<RequireAuth auth={auth} />}>
