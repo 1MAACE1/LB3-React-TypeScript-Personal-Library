@@ -1,7 +1,7 @@
 В рамках ЛБ1 был создан шаблон React с TypeScript с помощью сервиса Vite. На первом этапе была создана заготовка web-приложения, которая была отредактирована, оставлены только необходимые элементы. Выбраны шрифты и цвета будущей заглавной страницы.
 «В ЛР 5 мы перенесли справочник жанров из локального JSON в Supabase: создали проект, прописали URL и publishable key в .env.local, описали таблицы genres и books с ключами и ограничениями в миграции, заполнили жанры через seed.sql с UPSERT. Настроили RLS: забрали все права у anon и authenticated, выдали только SELECT на genres с политикой using (true), а books оставили закрытой. Создали единый клиент в lib/supabase.ts, переписали getGenres на supabase.from('genres'), сохранив parseGenres, хук useGenres и состояния загрузки/ошибки
 В ЛР 6 добавили авторизацию и перенесли книги в БД. Создали вторую миграцию: owner_id default auth.uid(), GRANT для authenticated, четыре политики RLS для CRUD с USING и WITH CHECK. Написали useAuth с состояниями checking/guest/authenticated, подпиской onAuthStateChange и восстановлением сессии через getSession. Сделали AuthPage с signUp и signInWithPassword, RequireAuth для защиты маршрутов, кнопку выхода в AppLayout. Сервис books.ts выполняет CRUD через Supabase и преобразует snake_case ↔ camelCase; owner_id не передается из клиента. В App.tsx убрали initialBooks, загружаем книги только для авторизованного пользователя и очищаем список при выходе или смене аккаунта. Форма и страницы стали асинхронными: pending, submitError, блокировка кнопки и сохранение черновика при ошибке. Проверили двумя аккаунтами: RLS не дает B читать, менять, удалять или подменять owner_id строк A».
-## ЛБ6:
+## ЛБ7:
 1. Уточнили связь books → genres (новая миграция)
 - Пересоздали внешний ключ books.genre_id → genres.id с явным поведением:
 * ON UPDATE CASCADE — при смене id жанра ссылки в книгах обновятся;
@@ -52,7 +52,7 @@
 
 - В BookCard показываем book.genreName ?? book.genre.
 
-## ЛБ7
+## ЛБ8
 1. Создан отдельный backend-пакет
 - В корне репозитория появилась папка backend со своим package.json, package-lock.json, tsconfig.json и папкой src.
 - Установлены зависимости express и cors, а также dev-зависимости: typescript, tsx, @types/node, @types/express, @types/cors.

@@ -18,7 +18,6 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json({ status: 'ok' })
 })
 
-// здесь будет POST-маршрут (Шаг 6)
 app.post('/api/summary/:kind', (request, response) => {
   if (request.params.kind !== 'books') {
     throw new HttpError(404, 'NOT_FOUND', 'Вид сводки не найден')

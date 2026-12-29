@@ -4,6 +4,7 @@ import { useAuth } from './hooks/useAuth'
 import { createBook, updateBook, deleteBook } from './services/books'
 import type { BookDraft } from './types/book'
 import { AuthPage } from './pages/AuthPage'
+import { SummaryPage } from './pages/SummaryPage'
 import { BooksPage } from './pages/BooksPage'
 import { NewBookPage } from './pages/NewBookPage'
 import { BookDetailsPage } from './pages/BookDetailsPage'
@@ -31,6 +32,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout auth={auth} />}>
+      <Route path="summary" element={<SummaryPage />} />
         <Route index element={<Navigate to="/books" replace />} />
         <Route path="auth" element={<AuthPage />} />
         <Route element={<RequireAuth auth={auth} />}>
