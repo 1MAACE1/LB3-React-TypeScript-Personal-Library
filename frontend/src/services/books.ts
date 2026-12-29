@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type { Book, BookDraft } from '../types/book'
 import type { BookFilters } from '../types/filters'
+import { apiFetch } from './api'
 
 type BookRow = {
   id: string
@@ -101,4 +102,23 @@ export async function getBookById(id: string): Promise<Book | null> {
     .maybeSingle()
   if (error) throw new Error(`Не удалось загрузить книгу: ${error.message}`)
   return data ? fromRow(data as BookRow) : null
+}
+
+export async function createBookViaApi(
+  draft: BookDraft,
+  accessToken: string,
+): Promise<Book> {
+  const row = await apiFetch<BookRow>('/api/books', accessToken, {
+    method: 'POST',
+    body: JSON.stringify({
+      genreId: draft.genre,
+      title: draft.title,
+      author: draft.author,
+      progress: draft.progress,
+      totalPages: draft.totalPages,
+      dueDate: draft.dueDate,
+      status: draft.status,
+    }),
+  })
+  return fromRow(row)
 }

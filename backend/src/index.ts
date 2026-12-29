@@ -1,3 +1,6 @@
+import 'dotenv/config'
+import { requireUser, createUserClient } from './auth.js'
+import { parseCreateBook, insertBook } from './books.js'
 import express from 'express'
 import cors from 'cors'
 import { HttpError, parseSummaryBody } from './summary.js'
@@ -10,7 +13,7 @@ const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
 app.use(cors({
   origin: frontendOrigin,
   methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 app.use(express.json({ limit: '100kb' }))
 
@@ -27,6 +30,18 @@ app.post('/api/summary/:kind', (request, response) => {
   const today = new Date().toISOString().slice(0, 10)
   const data = calculateBookSummary(items, today)
   response.status(200).json({ data })
+})
+
+app.post('/api/books', requireUser, async (req, res, next) => {
+  try {
+    const input = parseCreateBook(req.body)
+    const { token, userId } = res.locals.auth as { token: string; userId: string }
+    const supabase = createUserClient(token)
+    const row = await insertBook(supabase, userId, input)
+    res.status(201).json({ data: row })
+  } catch (error) {
+    next(error)
+  }
 })
 // 404 fallback
 app.use((_request, response) => {

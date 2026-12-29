@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './app/AppLayout'
 import { useAuth } from './hooks/useAuth'
-import { createBook, updateBook, deleteBook } from './services/books'
+import { updateBook, deleteBook, createBookViaApi } from './services/books'
 import type { BookDraft } from './types/book'
 import { AuthPage } from './pages/AuthPage'
 import { SummaryPage } from './pages/SummaryPage'
@@ -17,8 +17,9 @@ export default function App() {
   const auth = useAuth()
   
   async function handleCreate(draft: BookDraft): Promise<string> {
-    const created = await createBook(draft)
-    return created.id
+  if (auth.status !== 'authenticated') throw new Error('Требуется вход')
+  const created = await createBookViaApi(draft, auth.session.access_token)
+  return created.id
   }
 
   async function handleUpdate(id: string, draft: BookDraft): Promise<void> {
