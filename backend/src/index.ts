@@ -7,13 +7,23 @@ import cors from 'cors'
 import { HttpError, parseSummaryBody } from './summary.js'
 import { calculateBookSummary } from './summary.js'
 
+
+
 const app = express()
-const port = Number(process.env.PORT ?? 3000)
-const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+const frontendOrigin = require('FRONTEND_ORIGIN')
+const rawPort = process.env.PORT ?? '3000'
+const port = Number(rawPort)
+if (!Number.isInteger(port) || port < 1) {
+ throw new Error('PORT must be a positive integer')
+}
+const host = process.env.HOST ?? '0.0.0.0'
+app.listen(port, host, () => {
+ console.log(`API is listening on ${host}:${port}`)
+})
 
 app.use(cors({
   origin: frontendOrigin,
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 app.use(express.json({ limit: '100kb' }))

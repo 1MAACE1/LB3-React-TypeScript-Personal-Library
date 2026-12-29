@@ -15,7 +15,6 @@ export function SummaryPage({ accessToken }: SummaryPageProps) {
     setPending(true)
     setError('')
     try {
-      const today = new Date().toISOString().slice(0, 10)
       const from = '2000-01-01'
       const to = '2099-12-31'
       const summary = await getBookSummary(accessToken, from, to)
