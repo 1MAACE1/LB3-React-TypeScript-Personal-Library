@@ -17,9 +17,6 @@ if (!Number.isInteger(port) || port < 1) {
  throw new Error('PORT must be a positive integer')
 }
 const host = process.env.HOST ?? '0.0.0.0'
-app.listen(port, host, () => {
- console.log(`API is listening on ${host}:${port}`)
-})
 
 app.use(cors({
   origin: frontendOrigin,
@@ -119,4 +116,6 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
   })
 })
 
-app.listen(port, () => console.log(`API: http://localhost:${port}`))
+app.listen(port, host, () => {
+  console.log(`API is listening on ${host}:${port}`)
+})
