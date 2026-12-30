@@ -10,7 +10,7 @@ import { calculateBookSummary } from './summary.js'
 
 
 const app = express()
-const frontendOrigin = require('FRONTEND_ORIGIN')
+const frontendOrigin = process.env.FRONTEND_ORIGIN
 const rawPort = process.env.PORT ?? '3000'
 const port = Number(rawPort)
 if (!Number.isInteger(port) || port < 1) {
